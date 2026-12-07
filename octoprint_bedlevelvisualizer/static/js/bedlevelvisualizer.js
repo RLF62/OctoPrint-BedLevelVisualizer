@@ -84,6 +84,41 @@ $(function () {
 		self.is_core_one_family = ko.computed(function () {
 			return self.is_core_one_l() || self.is_core_one();
 		});
+		self.coreone_mesh_command = ko.computed(function () {
+			if (!self.is_core_one_family()) return "";
+			var settings = self.settingsViewModel.settings.plugins.bedlevelvisualizer;
+			var bed = Number(settings.coreone_bed_temp());
+			var nozzle = Number(settings.coreone_nozzle_temp());
+			if (!Number.isInteger(bed) || bed < 20 || bed > 120 ||
+				!Number.isInteger(nozzle) || nozzle < 150 || nozzle > 200) return "";
+			var large = self.is_core_one_l();
+			return [
+				"; " + (large ? "Core One L" : "Core One") + " full bed mesh",
+				"G90 ; absolute coordinates",
+				"M83 ; relative extrusion mode",
+				"M140 S" + bed + " ; heat bed",
+				"M104 S" + nozzle + " ; warm nozzle for loadcell probing",
+				"M109 R" + nozzle + " ; wait for nozzle",
+				"M84 E ; release extruder motor",
+				"G28 ; home all axes",
+				"G1 Z20 F720 ; Z clearance",
+				"G1 X" + (large ? 292 : 232) + " Y-5 F4800 ; nozzle cleaning position",
+				"M190 R" + bed + " ; wait for bed",
+				"M109 R" + nozzle + " ; confirm probing temperature",
+				"G29 P9 X208 Y-2.5 W32 H4 ; " + (large ? "Core One L" : "Core One") + " nozzle cleaning",
+				"M555 X0 Y0 W" + (large ? 300 : 250) + " H" + (large ? 300 : 220) + " ; full bed area",
+				"M84 E ; release extruder motor",
+				"G29 P1 ; measure bed",
+				"G29 P3.2 ; interpolate mesh",
+				"G29 P3.13 ; extrapolate edges",
+				"G29 A ; activate mesh",
+				"@BEDLEVELVISUALIZER ; capture report",
+				"G29 T ; report mesh",
+				"G0 Z15 F720 ; clearance",
+				"M104 S0 ; turn off nozzle heater",
+				"M140 S0 ; turn off bed heater"
+			].join("\n");
+		});
 		self.mesh_matches_profile = ko.computed(function () {
 			var xs = self.mesh_data_x(), ys = self.mesh_data_y();
 			if (!xs || !ys || xs.length < 3 || ys.length < 3) return false;
@@ -470,23 +505,21 @@ $(function () {
 
 		self.updateMesh = function () {
 			var command = self.settingsViewModel.settings.plugins.bedlevelvisualizer.command();
-			if (command.indexOf("Core One L full bed mesh") !== -1) {
-				if (!self.is_core_one_family()) {
-					new PNotify({title: "Bed Visualizer", text: "Select the matching CORE One printer profile before running this mesh command.", type: "error"});
+			if (self.is_core_one_family()) {
+				command = self.coreone_mesh_command();
+				if (!command) {
+					new PNotify({title: "Bed Visualizer", text: "Set valid CORE One bed (20-120 C) and nozzle (150-200 C) temperatures in Collection settings.", type: "error"});
 					return;
 				}
-				if (self.is_core_one()) {
-					if (command.indexOf("M555 X0 Y0 W300 H300") === -1 || command.indexOf("G1 X292 Y-5 F4800") === -1) {
-						new PNotify({title: "Bed Visualizer", text: "The CORE One mesh command needs review; its bed-size markers are missing.", type: "error"});
-						return;
-					}
-					command = command.replace("Core One L full bed mesh", "Core One full bed mesh")
-						.replace("G1 X292 Y-5 F4800", "G1 X232 Y-5 F4800")
-						.replace("M555 X0 Y0 W300 H300 ; full 300 mm bed area", "M555 X0 Y0 W250 H220 ; full 250 x 220 mm bed area")
-						.replace("Core One L nozzle cleaning", "Core One nozzle cleaning");
-				}
+			} else if (command.indexOf("Core One L full bed mesh") !== -1 || command.indexOf("Core One full bed mesh") !== -1) {
+				new PNotify({title: "Bed Visualizer", text: "Select the matching CORE One printer profile before running this mesh command.", type: "error"});
+				return;
 			}
-			self.processing(true);
+			if (!command || !command.trim()) {
+				new PNotify({title: "Bed Visualizer", text: "Set the mesh update G-code in Collection settings.", type: "error"});
+				return;
+			}
+		self.processing(true);
 			var gcode_cmds = command.split("\n");
 			if (gcode_cmds.indexOf("@BEDLEVELVISUALIZER") == -1) {
 				gcode_cmds = ["@BEDLEVELVISUALIZER"].concat(gcode_cmds);
