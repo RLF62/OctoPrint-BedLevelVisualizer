@@ -6,6 +6,12 @@ This fork adds a three-support view (front left, front right, rear center) and r
 
 **Enter the printer profile name exactly:** `Core One L` for the 300 x 300 x 330 mm printer, or `Core One` for the 250 x 220 x 270 mm printer. In OctoPrint, go to Settings > Printer Profiles to create or edit the profile, then select that profile in the Connection panel when connecting. Other names do not activate this view or the bed-size selection. The original Adjustment Angle table remains for other profiles.
 
+### CORE One L example
+
+![CORE One L three-support bed mesh and shim suggestions](image.webp)
+
+The screenshot shows a 0.224 mm mesh variation with all three support regions displayed. The suggested change is to hold at the current alignment.
+
 In Settings > Bed Visualizer, set the mesh update GCODE command to:
 
 ```gcode
