@@ -76,10 +76,10 @@ $(function () {
 			return profile && profile.name ? String(profile.name()).trim() : "";
 		});
 		self.is_core_one_l = ko.computed(function () {
-			return /^core one l$/i.test(self.coreone_profile_name());
+			return /^core one l(?:\s*(?:\+|plus))?$/i.test(self.coreone_profile_name());
 		});
 		self.is_core_one = ko.computed(function () {
-			return /^core one$/i.test(self.coreone_profile_name());
+			return /^core one(?:\s*(?:\+|plus))?$/i.test(self.coreone_profile_name());
 		});
 		self.is_core_one_family = ko.computed(function () {
 			return self.is_core_one_l() || self.is_core_one();
