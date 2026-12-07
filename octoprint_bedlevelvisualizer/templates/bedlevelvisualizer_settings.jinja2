@@ -144,6 +144,26 @@
 			</div>
 
 			<div id="bedlevelvisualizer_corrections" class="tab-pane">
+                <div data-bind="if: $root.is_core_one_family()">
+                    <h4 data-bind="text: $root.is_core_one_l() ? 'CORE One L: three support regions' : 'CORE One: three support regions'"></h4>
+                    <p>Mesh edge readings near the three Z supports. These are approximate shim suggestions, not screw-turn angles or exact support heights.</p>
+                    <div data-bind="if: $root.mesh_matches_profile() && $root.mesh_data().length > 2 && $root.mesh_data_x().length > 2">
+                        <table class="table table-bordered table-condensed">
+                            <thead><tr class="info"><th>Region</th><th>Mesh height (mm)</th><th>Compared with rear center (mm)</th><th>Suggested shim change</th><th>Correction dial</th></tr></thead>
+                            <tbody>
+                                <tr><td>Front left</td><td data-bind="text: parseFloat($root.mesh_data()[0][0]).toFixed(3)"></td><td data-bind="text: (parseFloat($root.mesh_data()[0][0])-parseFloat($root.mesh_data()[$root.mesh_data().length-1][Math.floor($root.mesh_data_x().length/2)])).toFixed(3)"></td><td data-bind="text: $root.coreone_recommendation().left"></td><td class="text-center"><span class="turn_circle" style="display:inline-block;width:44px;height:44px;border:2px solid #555;border-radius:50%;vertical-align:middle;" data-bind="style: {background: $root.coreone_pie_style('left')}"></span><br/><b data-bind="text: $root.coreone_recommendation().left.indexOf('Raise') === 0 ? 'Raise' : ($root.coreone_recommendation().left.indexOf('Lower') === 0 ? 'Lower' : 'Hold')"></b></td></tr>
+                                <tr><td>Front right</td><td data-bind="text: parseFloat($root.mesh_data()[0][$root.mesh_data()[0].length-1]).toFixed(3)"></td><td data-bind="text: (parseFloat($root.mesh_data()[0][$root.mesh_data()[0].length-1])-parseFloat($root.mesh_data()[$root.mesh_data().length-1][Math.floor($root.mesh_data_x().length/2)])).toFixed(3)"></td><td data-bind="text: $root.coreone_recommendation().right"></td><td class="text-center"><span class="turn_circle" style="display:inline-block;width:44px;height:44px;border:2px solid #555;border-radius:50%;vertical-align:middle;" data-bind="style: {background: $root.coreone_pie_style('right')}"></span><br/><b data-bind="text: $root.coreone_recommendation().right.indexOf('Raise') === 0 ? 'Raise' : ($root.coreone_recommendation().right.indexOf('Lower') === 0 ? 'Lower' : 'Hold')"></b></td></tr>
+                                <tr><td>Rear center</td><td data-bind="text: parseFloat($root.mesh_data()[$root.mesh_data().length-1][Math.floor($root.mesh_data_x().length/2)]).toFixed(3)"></td><td>0.000</td><td>Reference (no change)</td><td class="text-center"><span class="turn_circle" style="display:inline-block;width:44px;height:44px;border:2px solid #555;border-radius:50%;background:#dedede;"></span><br/><b>Reference</b></td></tr>
+                            </tbody>
+                        </table>
+                        <p>Mesh variation: <b data-bind="text: $root.coreone_recommendation().variation"></b> mm. Each full dial represents 1.0 mm of estimated shim change; use the numeric amount for adjustments. Verify after Z alignment and a fresh mesh.</p>
+                    </div>
+                    <div data-bind="if: !$root.mesh_matches_profile() || $root.mesh_data().length < 3" class="alert alert-warning">
+                        No matching mesh for this printer profile. Connect the selected printer and run Update Mesh Now.
+                    </div>
+                    <label><input class="input-checkbox" type="checkbox" data-bind="checked: $root.showdegree"/> Display on tab screen</label>
+                </div>
+                <div data-bind="ifnot: $root.is_core_one_family()">
 				<span data-bind="template: {name: 'bedlevelvisualize_meshtable', data: {mesh: $root.mesh_adjustment(), len: 0}}"></span>
 				<div class="row-fluid" style="padding-top: 10px;">
 					<div class="control-group span4">
@@ -208,9 +228,10 @@
 					<div class="control-group span4">
 					</div>
 				</div>
-			</div>
+                </div>
+            </div>
 
-			<div id="bedlevelvisualizer_custom_commands" class="tab-pane">
+            <div id="bedlevelvisualizer_custom_commands" class="tab-pane">
 				<div class="row-fluid">
 					<div class="span10">Click on button to configure options. Use the drop-down to select icon.</div>
 					<div class="span2" style="text-align: center;"><button class="btn btn-mini" data-bind="click: addCommand" title="Add custom command button"><i class="fa fa-plus"></i> Add</button></div>
