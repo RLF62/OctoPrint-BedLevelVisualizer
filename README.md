@@ -1,5 +1,44 @@
 # OctoPrint-BedLevelVisualizer
 
+## Prusa CORE One L and CORE One setup
+
+This fork adds a three-support view (front left, front right, rear center) and rough 0.1 mm shim suggestions after each mesh update. It uses the selected OctoPrint printer profile to choose the bed dimensions. The suggestions are estimates from mesh edges, not screw-turn measurements; run the printer's Z alignment and a new mesh after any physical change.
+
+**Enter the printer profile name exactly:** `Core One L` for the 300 x 300 x 330 mm printer, or `Core One` for the 250 x 220 x 270 mm printer. In OctoPrint, go to Settings > Printer Profiles to create or edit the profile, then select that profile in the Connection panel when connecting. Other names do not activate this view or the bed-size selection. The original Adjustment Angle table remains for other profiles.
+
+In Settings > Bed Visualizer, set the mesh update GCODE command to:
+
+```gcode
+; Core One L full bed mesh at ASA bed temperature
+G90 ; absolute coordinates
+M83 ; relative extrusion mode
+M140 S110 ; heat bed
+M104 S170 ; warm nozzle for loadcell probing
+M109 R170 ; wait for nozzle
+M84 E ; release extruder motor
+G28 ; home all axes
+G1 Z20 F720 ; Z clearance
+G1 X292 Y-5 F4800 ; nozzle cleaning position
+M190 R110 ; wait for bed
+M109 R170 ; confirm probing temperature
+G29 P9 X208 Y-2.5 W32 H4 ; Core One L nozzle cleaning
+M555 X0 Y0 W300 H300 ; full 300 mm bed area
+M84 E ; release extruder motor
+G29 P1 ; measure bed
+G29 P3.2 ; interpolate mesh
+G29 P3.13 ; extrapolate edges
+G29 A ; activate mesh
+@BEDLEVELVISUALIZER ; capture report
+G29 T ; report mesh
+G0 Z15 F720 ; clearance
+M104 S0 ; turn off nozzle heater
+M140 S0 ; turn off bed heater
+```
+
+This example uses a 110 C bed and 170 C nozzle for an ASA setup; set temperatures suitable for your printer and sheet. With the `Core One` profile selected, the plugin changes the cleaning move to X232 and the `M555` area to 250 x 220 mm before sending the command. The CORE One command has not been tested on a physical CORE One. The saved mesh is global to Bed Visualizer; if its dimensions do not match the active profile, the plugin hides shim suggestions and asks for a new mesh.
+
+The `Core One L` profile and command were verified on a CORE One L. Do not apply a recommendation solely from this display when the bed is already in tolerance.
+
 This plugin visualises the output from various firmware that support bed mesh leveling, noteably the Prusa `G81` mesh leveling report and the Marlin `G29 T` bed topography report. Please note that in order to use this plugin your 3D printer needs to support bed mesh leveling in software or come equipped with an auto level sensor supported by the printer's firmware (some entry-level printers do not provide such support per default). The plugin utilizes [Plotly](https://plot.ly/plotly-js-scientific-d3-charting-library/) js library to render a 3D surface of the bed's reported mesh on a tab within OctoPrint.
 
 ## Supported Firmware:
