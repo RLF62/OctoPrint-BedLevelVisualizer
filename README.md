@@ -34,6 +34,10 @@ The optional disks fit at the two **front lower Z stops**, around the threaded r
 
 Print a matched disk for the measured correction at each stop, check its actual thickness and fit, and ensure the disks sit flat without interfering with Z movement. Then run the printer's **Z alignment** and capture a fresh bed mesh in Bed Visualizer. Treat the three-support suggestions as rough estimates; altering either front stop changes the bed plane across the whole mesh. Check the new mesh before changing the disks again.
 
+![CORE One L front Z stop disks installed around the left and right threaded rods](core-one-z-adjust/installed-front-stops.jpg)
+
+*Installed disks at the front-left and front-right lower Z stops, viewed from the front of the printer.*
+
 ### CORE One L example
 
 ![CORE One L three-support bed mesh and shim suggestions](image.webp)
