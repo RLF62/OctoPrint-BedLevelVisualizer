@@ -24,6 +24,16 @@ This fork adds a three-support view (front left, front right, rear center) and r
 
 **Select a recognized printer profile:** `Core One` (250 × 220 × 270 mm) or `Core One L` (300 × 300 × 330 mm). A trailing `+` or `Plus` is also accepted: `Core One+`, `Core One Plus`, `Core One L+`, and `Core One L Plus` use the same respective bed sizes. In OctoPrint, create or edit the profile under Settings > Printer Profiles, then select it in the Connection panel. Other names do not activate the three-support view or automatic mesh command. The original Adjustment Angle table remains for other profiles.
 
+### Printable CORE One L Z adjustment disks
+
+The optional disks fit at the two **front lower Z stops**, around the threaded rods between the moving bed supports and the printer base. Looking into the printer from the front, the left disk is at your left and the right disk is at your right. They limit how far those supports descend during the printer's Z alignment. They do not go between the removable print sheet and the heated bed.
+
+- [Fusion 360 design](core-one-z-adjust/Core%20One%20L%20Z%20Adjust.f3d) — editable source. In Fusion, open **Modify > Change Parameters**, change the **Thickness** parameter to the disk thickness you need, update the model, then export/slice and print it.
+- [PrusaSlicer project](core-one-z-adjust/Z_Adjust.3mf) — ready to inspect and slice.
+- [0.43 mm STL](core-one-z-adjust/.43_mm.stl) and [0.85 mm STL](core-one-z-adjust/.85mm.stl) — example disks used for the left and right front stops respectively in the photographed CORE One L. These thicknesses reflect one printer's adjustment, not a universal recommendation.
+
+Print a matched disk for the measured correction at each stop, check its actual thickness and fit, and ensure the disks sit flat without interfering with Z movement. Then run the printer's **Z alignment** and capture a fresh bed mesh in Bed Visualizer. Treat the three-support suggestions as rough estimates; altering either front stop changes the bed plane across the whole mesh. Check the new mesh before changing the disks again.
+
 ### CORE One L example
 
 ![CORE One L three-support bed mesh and shim suggestions](image.webp)
