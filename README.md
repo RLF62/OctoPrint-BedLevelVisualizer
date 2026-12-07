@@ -22,7 +22,7 @@ Restart OctoPrint afterward. The distribution name remains `Bed-Visualizer` (ver
 
 This fork adds a three-support view (front left, front right, rear center) and rough 0.1 mm shim suggestions after each mesh update. It uses the selected OctoPrint printer profile to choose the bed dimensions. The suggestions are estimates from mesh edges, not screw-turn measurements; run the printer's Z alignment and a new mesh after any physical change.
 
-**Enter the printer profile name exactly:** `Core One L` for the 300 x 300 x 330 mm printer, or `Core One` for the 250 x 220 x 270 mm printer. In OctoPrint, go to Settings > Printer Profiles to create or edit the profile, then select that profile in the Connection panel when connecting. Other names do not activate this view or the bed-size selection. The original Adjustment Angle table remains for other profiles.
+**Select a recognized printer profile:** `Core One` (250 × 220 × 270 mm) or `Core One L` (300 × 300 × 330 mm). A trailing `+` or `Plus` is also accepted: `Core One+`, `Core One Plus`, `Core One L+`, and `Core One L Plus` use the same respective bed sizes. In OctoPrint, create or edit the profile under Settings > Printer Profiles, then select it in the Connection panel. Other names do not activate the three-support view or automatic mesh command. The original Adjustment Angle table remains for other profiles.
 
 ### CORE One L example
 
@@ -30,11 +30,11 @@ This fork adds a three-support view (front left, front right, rear center) and r
 
 The screenshot shows a 0.224 mm mesh variation with all three support regions displayed. The suggested change is to hold at the current alignment.
 
-Settings > Bed Visualizer > Corrections also shows only the front-left, front-right, and rear-center supports for an exactly named CORE One profile. The round dials retain a visual correction display: green means Raise (add shim), orange means Lower (remove shim), and gray means Hold or the rear reference. A full dial represents 1.0 mm of estimated shim change, not a screw turn; use the numeric recommendation and recheck after Z alignment. Other printer profiles keep the original correction grid and screw-turn display.
+Settings > Bed Visualizer > Corrections also shows only the front-left, front-right, and rear-center supports for a recognized CORE One profile. The round dials retain a visual correction display: green means Raise (add shim), orange means Lower (remove shim), and gray means Hold or the rear reference. A full dial represents 1.0 mm of estimated shim change, not a screw turn; use the numeric recommendation and recheck after Z alignment. Other printer profiles keep the original correction grid and screw-turn display.
 
 In Settings > Bed Visualizer > Collection, the selected `Core One L` or `Core One` printer profile now generates the mesh update G-code automatically. No G-code paste is needed. The command preview displays the cleaning move and bed area for the selected profile. Set the bed and nozzle temperatures there (defaults: 110 °C and 170 °C for the tested ASA setup), save, and then click **Update Mesh Now**. Use temperatures appropriate for your sheet and printer.
 
-The `Core One L` profile uses a 300 × 300 mm mesh area and X292 cleaning move. The `Core One` profile uses 250 × 220 mm and X232. The CORE One preset has not been tested on a physical CORE One. The saved mesh is global to Bed Visualizer; if its dimensions do not match the active profile, the plugin hides shim suggestions and asks for a new mesh. Other printer profiles retain their editable G-code command.
+The `Core One L` profile (including `+` and `Plus`) uses a 300 × 300 mm mesh area and X292 cleaning move. The `Core One` profile (including `+` and `Plus`) uses 250 × 220 mm and X232. The CORE One preset has not been tested on a physical CORE One. The saved mesh is global to Bed Visualizer; if its dimensions do not match the active profile, the plugin hides shim suggestions and asks for a new mesh. Other printer profiles retain their editable G-code command.
 
 The `Core One L` profile and command were verified on a CORE One L. Do not apply a recommendation solely from this display when the bed is already in tolerance.
 
