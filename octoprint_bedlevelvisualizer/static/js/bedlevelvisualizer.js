@@ -111,7 +111,7 @@ $(function () {
 				var difference = rear - front;
 				if (!isFinite(difference) || Math.abs(difference) < 0.10) return "Hold";
 				var amount = (Math.round(Math.abs(difference) * 10) / 10).toFixed(1);
-				return (difference > 0 ? "Add " : "Remove ") + amount + " mm (estimate)";
+				return (difference > 0 ? "Raise (add shim) " : "Lower (remove shim) ") + amount + " mm (estimate)";
 			}
 			return {
 				left: suggest(parseFloat(mesh[0][0])),
@@ -119,6 +119,14 @@ $(function () {
 				variation: variation.toFixed(3)
 			};
 		});
+		self.coreone_pie_style = function (side) {
+			var suggestion = self.coreone_recommendation()[side];
+			var match = /^(Raise|Lower) \([^)]*\) ([0-9.]+) mm/.exec(suggestion);
+			if (!match) return "#dedede";
+			var degrees = Math.min(360, Math.max(0, parseFloat(match[2]) * 360));
+			var color = match[1] === "Raise" ? "#45b66c" : "#ed9c34";
+			return "conic-gradient(" + color + " 0deg " + degrees + "deg, #dedede " + degrees + "deg 360deg)";
+		};
 		self.turn = ko.observable(0);
 		self.graph_z_limits = ko.observable();
 
