@@ -1,5 +1,23 @@
 # OctoPrint-BedLevelVisualizer
 
+## Install the CORE One updates
+
+In OctoPrint, open **Settings > Plugin Manager > Get More**, paste this URL into **... from URL**, and install it:
+
+```text
+https://github.com/RLF62/OctoPrint-BedLevelVisualizer/archive/refs/heads/feature/core-one-three-point-support.zip
+```
+
+Restart OctoPrint when prompted, then refresh the browser. This installs the updated plugin over the existing Bed Visualizer package. Your saved OctoPrint printer profiles and Bed Visualizer settings are separate from the Python package.
+
+For an SSH installation on an OctoPi system with the virtual environment at `/home/pi/oprint`, use:
+
+```bash
+/home/pi/oprint/bin/python -m pip install --upgrade --force-reinstall --no-deps "git+https://github.com/RLF62/OctoPrint-BedLevelVisualizer.git@feature/core-one-three-point-support"
+```
+
+Restart OctoPrint afterward. The distribution name remains `Bed-Visualizer` (version 1.1.5); the branch URL identifies these changes.
+
 ## Prusa CORE One L and CORE One setup
 
 This fork adds a three-support view (front left, front right, rear center) and rough 0.1 mm shim suggestions after each mesh update. It uses the selected OctoPrint printer profile to choose the bed dimensions. The suggestions are estimates from mesh edges, not screw-turn measurements; run the printer's Z alignment and a new mesh after any physical change.
