@@ -11,7 +11,15 @@
 		</ul>
 		<div class="tab-content">
 			<div id="bedlevelvisualizer_mesh_collection" class="tab-pane active">
-				<div class="control-group">
+				<div class="control-group" data-bind="if: $root.is_core_one_family()">
+                    <label>CORE One mesh update command</label>
+                    <p>The selected printer profile automatically chooses the bed size and cleaning move. Set probing temperatures before updating the mesh.</p>
+                    <label>Bed temperature (°C) <input type="number" min="20" max="120" step="1" class="input-small" data-bind="value: settingsViewModel.settings.plugins.bedlevelvisualizer.coreone_bed_temp"></label>
+                    <label>Nozzle temperature (°C) <input type="number" min="150" max="200" step="1" class="input-small" data-bind="value: settingsViewModel.settings.plugins.bedlevelvisualizer.coreone_nozzle_temp"></label>
+                    <pre style="max-height:260px;overflow:auto;" data-bind="text: $root.coreone_mesh_command"></pre>
+                    <p class="muted">The preview is generated from the selected profile. Save temperature changes before running a mesh.</p>
+                </div>
+                <div class="control-group" data-bind="ifnot: $root.is_core_one_family()">
 					<label for="bedlevelvisualizer_command"><i class="icon icon-info-sign" title="GCODE commands to send to printer to retrieve grid data" data-toggle="tooltip"></i> GCODE Commands for Mesh Update Process <small class="muted">Firmware specific examples can be found <a href="https://github.com/jneilliii/OctoPrint-BedLevelVisualizer/blob/master/wiki/gcode-examples.md" target="_blank">here</a>.</small></label>
 					<textarea class="input-block-level" id="bedlevelvisualizer_command" rows="15" data-bind="value: settingsViewModel.settings.plugins.bedlevelvisualizer.command"></textarea>
 				</div>
