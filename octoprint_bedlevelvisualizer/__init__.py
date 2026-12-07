@@ -74,6 +74,8 @@ class bedlevelvisualizer(
 	def get_settings_defaults(self):
 		return dict(
 			command="",
+			coreone_bed_temp=110,
+			coreone_nozzle_temp=170,
 			stored_mesh=[],
 			stored_mesh_x=[],
 			stored_mesh_y=[],
