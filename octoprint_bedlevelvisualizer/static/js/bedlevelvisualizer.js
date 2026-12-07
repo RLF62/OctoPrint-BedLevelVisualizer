@@ -16,6 +16,7 @@ $(function () {
 		self.controlViewModel = parameters[1];
 		self.loginStateViewModel = parameters[2];
         self.accessViewModel = parameters[3];
+		self.printerProfilesViewModel = parameters[4];
 
 		self.processing = ko.observable(false);
 		self.mesh_data = ko.observableArray([]);
@@ -69,6 +70,55 @@ $(function () {
 				return degrees;
 				},
 			self);
+		// Three Z support regions for CORE One L and CORE One.
+		self.coreone_profile_name = ko.computed(function () {
+			var profile = self.printerProfilesViewModel.currentProfileData();
+			return profile && profile.name ? String(profile.name()).trim() : "";
+		});
+		self.is_core_one_l = ko.computed(function () {
+			return /^core one l$/i.test(self.coreone_profile_name());
+		});
+		self.is_core_one = ko.computed(function () {
+			return /^core one$/i.test(self.coreone_profile_name());
+		});
+		self.is_core_one_family = ko.computed(function () {
+			return self.is_core_one_l() || self.is_core_one();
+		});
+		self.mesh_matches_profile = ko.computed(function () {
+			var xs = self.mesh_data_x(), ys = self.mesh_data_y();
+			if (!xs || !ys || xs.length < 3 || ys.length < 3) return false;
+			var xspan = Math.abs(parseFloat(xs[xs.length - 1]) - parseFloat(xs[0]));
+			var yspan = Math.abs(parseFloat(ys[ys.length - 1]) - parseFloat(ys[0]));
+			if (!isFinite(xspan) || !isFinite(yspan)) return false;
+			if (self.is_core_one_l()) return xspan > 270 && yspan > 260;
+			if (self.is_core_one()) return xspan > 220 && xspan < 270 && yspan > 190 && yspan < 260;
+			return false;
+		});
+		self.coreone_recommendation = ko.computed(function () {
+			var mesh = self.mesh_data();
+			if (!mesh || mesh.length < 3 || !mesh[0] || mesh[0].length < 3) {
+				return {left: "No mesh", right: "No mesh", variation: "-"};
+			}
+			var values = [];
+			mesh.forEach(function (row) {
+				row.forEach(function (v) { if (isFinite(parseFloat(v))) values.push(parseFloat(v)); });
+			});
+			if (!values.length) return {left: "No mesh", right: "No mesh", variation: "-"};
+			var variation = Math.max.apply(null, values) - Math.min.apply(null, values);
+			var rear = parseFloat(mesh[mesh.length - 1][Math.floor(mesh[mesh.length - 1].length / 2)]);
+			function suggest(front) {
+				if (variation <= 0.25) return "Hold; variation <= 0.25 mm";
+				var difference = rear - front;
+				if (!isFinite(difference) || Math.abs(difference) < 0.10) return "Hold";
+				var amount = (Math.round(Math.abs(difference) * 10) / 10).toFixed(1);
+				return (difference > 0 ? "Add " : "Remove ") + amount + " mm (estimate)";
+			}
+			return {
+				left: suggest(parseFloat(mesh[0][0])),
+				right: suggest(parseFloat(mesh[0][mesh[0].length - 1])),
+				variation: variation.toFixed(3)
+			};
+		});
 		self.turn = ko.observable(0);
 		self.graph_z_limits = ko.observable();
 
@@ -411,8 +461,25 @@ $(function () {
 		};
 
 		self.updateMesh = function () {
+			var command = self.settingsViewModel.settings.plugins.bedlevelvisualizer.command();
+			if (command.indexOf("Core One L full bed mesh") !== -1) {
+				if (!self.is_core_one_family()) {
+					new PNotify({title: "Bed Visualizer", text: "Select the matching CORE One printer profile before running this mesh command.", type: "error"});
+					return;
+				}
+				if (self.is_core_one()) {
+					if (command.indexOf("M555 X0 Y0 W300 H300") === -1 || command.indexOf("G1 X292 Y-5 F4800") === -1) {
+						new PNotify({title: "Bed Visualizer", text: "The CORE One mesh command needs review; its bed-size markers are missing.", type: "error"});
+						return;
+					}
+					command = command.replace("Core One L full bed mesh", "Core One full bed mesh")
+						.replace("G1 X292 Y-5 F4800", "G1 X232 Y-5 F4800")
+						.replace("M555 X0 Y0 W300 H300 ; full 300 mm bed area", "M555 X0 Y0 W250 H220 ; full 250 x 220 mm bed area")
+						.replace("Core One L nozzle cleaning", "Core One nozzle cleaning");
+				}
+			}
 			self.processing(true);
-			var gcode_cmds = self.settingsViewModel.settings.plugins.bedlevelvisualizer.command().split("\n");
+			var gcode_cmds = command.split("\n");
 			if (gcode_cmds.indexOf("@BEDLEVELVISUALIZER") == -1) {
 				gcode_cmds = ["@BEDLEVELVISUALIZER"].concat(gcode_cmds);
 			}
@@ -539,7 +606,7 @@ $(function () {
 
 	OCTOPRINT_VIEWMODELS.push({
 		construct: bedlevelvisualizerViewModel,
-		dependencies: ["settingsViewModel", "controlViewModel", "loginStateViewModel", "accessViewModel"],
+		dependencies: ["settingsViewModel", "controlViewModel", "loginStateViewModel", "accessViewModel", "printerProfilesViewModel"],
 		elements: ["#settings_plugin_bedlevelvisualizer", "#tab_plugin_bedlevelvisualizer", "#wizard_plugin_bedlevelvisualizer"]
 	});
 });
