@@ -28,8 +28,26 @@
 <!-- Container for custom controls -->
 <div id="control-bedlevelvisualizer-custom" style="clear: both; display: none; padding-top: 10px; padding-bottom: 10px;" data-bind="visible: loginStateViewModel.hasPermissionKo(accessViewModel.permissions.CONTROL) && settingsViewModel.settings.plugins.bedlevelvisualizer.commands().length > 0, template: { name: 'customBedLevelVisulizerControls_controlTemplate', foreach: settingsViewModel.settings.plugins.bedlevelvisualizer.commands }"></div>
 
+<!-- CORE One three-support summary: sampled mesh edges. -->
+<div data-bind="if: $root.is_core_one_family() && $root.mesh_matches_profile() && $root.showdegree() && $root.mesh_data().length > 2 && $root.mesh_data_x().length > 2" class="row-fluid" style="text-align:center;">
+<hr/><h4 data-bind="text: $root.is_core_one_l() ? 'CORE One L: three support regions' : 'CORE One: three support regions'"></h4>
+<p>Mesh edge readings near each support. These are not screw-turn angles or exact support heights.</p>
+<table class="table table-bordered table-condensed" style="max-width:760px;margin:0 auto;">
+<thead><tr class="info"><th>Region</th><th>Mesh height (mm)</th><th>Compared with rear center (mm)</th><th>Suggested shim change</th></tr></thead>
+<tbody>
+<tr><td>Front left</td><td data-bind="text: parseFloat($root.mesh_data()[0][0]).toFixed(3)"></td><td data-bind="text: (parseFloat($root.mesh_data()[0][0])-parseFloat($root.mesh_data()[$root.mesh_data().length-1][Math.floor($root.mesh_data_x().length/2)])).toFixed(3)"></td><td data-bind="text: $root.coreone_recommendation().left"></td></tr>
+<tr><td>Front right</td><td data-bind="text: parseFloat($root.mesh_data()[0][$root.mesh_data_x().length-1]).toFixed(3)"></td><td data-bind="text: (parseFloat($root.mesh_data()[0][$root.mesh_data_x().length-1])-parseFloat($root.mesh_data()[$root.mesh_data().length-1][Math.floor($root.mesh_data_x().length/2)])).toFixed(3)"></td><td data-bind="text: $root.coreone_recommendation().right"></td></tr>
+<tr><td>Rear center</td><td data-bind="text: parseFloat($root.mesh_data()[$root.mesh_data().length-1][Math.floor($root.mesh_data_x().length/2)]).toFixed(3)"></td><td>0.000</td><td>Reference (no change)</td></tr>
+</tbody></table>
+<p>Mesh variation: <b data-bind="text: $root.coreone_recommendation().variation"></b> mm. Suggested changes are rough 0.1 mm shim estimates from mesh edges; verify after Z alignment.</p>
+</div>
+
+<div data-bind="if: $root.is_core_one_family() && $root.showdegree() && $root.mesh_data().length && !$root.mesh_matches_profile()" class="alert alert-warning">
+Saved mesh dimensions do not match the selected printer profile. Connect that printer and run Update Mesh Now before using three-support suggestions.
+</div>
+
 <!-- Container for mesh degrees -->
-<div data-bind="if: $root.showdegree() && $root.mesh_data().length" class="row-fluid" align="center">
+<div data-bind="if: !$root.is_core_one_family() && $root.showdegree() && $root.mesh_data().length" class="row-fluid" align="center">
 	<hr/>
 	<span data-bind="template: {name: 'bedlevelvisualize_meshtable', data: {mesh: $root.mesh_adjustment(), len: 0}}"></span>
 </div>
