@@ -12,6 +12,8 @@ This fork adds a three-support view (front left, front right, rear center) and r
 
 The screenshot shows a 0.224 mm mesh variation with all three support regions displayed. The suggested change is to hold at the current alignment.
 
+Settings > Bed Visualizer > Corrections also shows only the front-left, front-right, and rear-center supports for an exactly named CORE One profile. The round dials retain a visual correction display: green means Raise (add shim), orange means Lower (remove shim), and gray means Hold or the rear reference. A full dial represents 1.0 mm of estimated shim change, not a screw turn; use the numeric recommendation and recheck after Z alignment. Other printer profiles keep the original correction grid and screw-turn display.
+
 In Settings > Bed Visualizer, set the mesh update GCODE command to:
 
 ```gcode
