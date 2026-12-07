@@ -24,7 +24,7 @@ This fork adds a three-support view (front left, front right, rear center) and r
 
 **Select a recognized printer profile:** `Core One` (250 × 220 × 270 mm) or `Core One L` (300 × 300 × 330 mm). A trailing `+` or `Plus` is also accepted: `Core One+`, `Core One Plus`, `Core One L+`, and `Core One L Plus` use the same respective bed sizes. In OctoPrint, create or edit the profile under Settings > Printer Profiles, then select it in the Connection panel. Other names do not activate the three-support view or automatic mesh command. The original Adjustment Angle table remains for other profiles.
 
-### Printable CORE One L Z adjustment disks
+### Printable Z adjustment disks
 
 The optional disks fit at the two **front lower Z stops**, around the threaded rods between the moving bed supports and the printer base. Looking into the printer from the front, the left disk is at your left and the right disk is at your right. They limit how far those supports descend during the printer's Z alignment. They do not go between the removable print sheet and the heated bed.
 
